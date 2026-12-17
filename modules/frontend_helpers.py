@@ -1,7 +1,7 @@
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-
+import streamlit.components.v1 as components
 
 def prepare_ranking_all(ranking_all: pd.DataFrame) -> pd.DataFrame:
     df = ranking_all.copy()
@@ -114,3 +114,122 @@ def build_user_comparison_chart(df_chart: pd.DataFrame, sp500_all: pd.DataFrame)
     fig.update_yaxes(showgrid=True, gridcolor="rgba(0,0,0,0.06)")
 
     return fig
+
+
+def render_countdown_ticker():
+    html_code = """
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            overflow: hidden;
+        }
+        .ticker-wrap {
+            width: 100%;
+            background: linear-gradient(90deg, #e0f2fe, #bae6fd, #e0f2fe);
+            color: #0369a1;
+            padding: 8px 0;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            border: 1px solid #7dd3fc;
+            overflow: hidden;
+            white-space: nowrap;
+            box-sizing: border-box;
+            position: relative;
+        }
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            /* Animacja odbijania od krawędzi */
+            animation: bounce 14s ease-in-out infinite alternate;
+        }
+        .ticker__item {
+            display: inline-flex;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 700;
+            color: #0c4a6e;
+            letter-spacing: 0.3px;
+            padding: 0 10px;
+        }
+        .highlight {
+            color: #0284c7;
+            font-size: 16px;
+            font-weight: 800;
+            padding: 0 6px;
+            font-family: monospace;
+        }
+        .separator {
+            margin: 0 15px;
+            color: #38bdf8;
+        }
+        
+        /* Kluczowe klatki realizujące efekt odbicia od brzegu okna */
+        @keyframes bounce {
+            0% {
+                transform: translateX(0%);
+            }
+            100% {
+                transform: translateX(calc(100vw - 100% - 30px));
+            }
+        }
+        
+        .ticker-wrap:hover .ticker {
+            animation-play-state: paused;
+        }
+    </style>
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker__item">
+                BAZAREK TRWA JUŻ: 
+                <span id="elapsed" class="highlight">00d 00h 00m 00s</span>
+                <span class="separator">•</span>
+                DO KOŃCA BAZARKU ZOSTAŁO: 
+                <span id="countdown" class="highlight">00d 00h 00m 00s</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateTimers() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            
+            // Czas od początku roku
+            const startOfYear = new Date(currentYear, 0, 1, 0, 0, 0);
+            const elapsedDiff = now - startOfYear;
+
+            const elapsedDays = Math.floor(elapsedDiff / (1000 * 60 * 60 * 24));
+            const elapsedHours = Math.floor((elapsedDiff / (1000 * 60 * 60)) % 24);
+            const elapsedMinutes = Math.floor((elapsedDiff / 1000 / 60) % 60);
+            const elapsedSeconds = Math.floor((elapsedDiff / 1000) % 60);
+
+            const elapsedFormatted = `${elapsedDays}d ${elapsedHours.toString().padStart(2, '0')}h ${elapsedMinutes.toString().padStart(2, '0')}m ${elapsedSeconds.toString().padStart(2, '0')}s`;
+            document.getElementById("elapsed").innerText = elapsedFormatted;
+
+            // Czas do końca roku / bazarku
+            const endOfYear = new Date(currentYear, 11, 31, 23, 59, 59);
+            const remainingDiff = endOfYear - now;
+
+            if (remainingDiff <= 0) {
+                document.getElementById("countdown").innerText = "BAZAREK ZAMKNIĘTY!";
+                return;
+            }
+
+            const days = Math.floor(remainingDiff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((remainingDiff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((remainingDiff / 1000 / 60) % 60);
+            const seconds = Math.floor((remainingDiff / 1000) % 60);
+
+            const remainingFormatted = `${days}d ${hours.toString().padStart(2, '0')}h ${minutes.toString().padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
+            document.getElementById("countdown").innerText = remainingFormatted;
+        }
+
+        setInterval(updateTimers, 1000);
+        updateTimers();
+    </script>
+    """
+    components.html(html_code, height=48)

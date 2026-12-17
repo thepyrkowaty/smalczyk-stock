@@ -47,6 +47,12 @@ class Database:
         query = f"""SELECT 'SP500' as Benchmark, ytd_change FROM stock_latest_ytd WHERE ticker = 'YAHOO:^GSPC'"""
         result = pd.read_sql_query(query, _conn)
         return result
+
+    @staticmethod
+    def get_benchmark_nd100_all(_conn):
+        query = f"""SELECT day, ytd_change FROM stock_prices WHERE ticker = 'YAHOO:^NDX'"""
+        result = pd.read_sql_query(query, _conn)
+        return result
     
     @staticmethod  
     def get_benchmark_all(_conn):

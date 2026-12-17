@@ -22,11 +22,11 @@ def load_data():
     ranking_all = database.get_ranking_all(conn)
     sp500_2026 = database.get_benchmark(conn)
     sp500_all = database.get_benchmark_all(conn)
-    # xtb_data = XTBData().get_xtb_data()
+    nd100_all = database.get_benchmark_nd100_all(conn)
 
     conn.close()
 
-    return ranking_2025, sp500_2025, ranking_2026, sp500_2026, ranking_all, sp500_all
+    return ranking_2025, sp500_2025, ranking_2026, sp500_2026, ranking_all, sp500_all, nd100_all
 
 if "initial_loading_done" not in st.session_state:
     frontend.waiting_screen()
@@ -35,10 +35,10 @@ if "initial_loading_done" not in st.session_state:
 else:
     data = load_data()
 
-ranking_2025, sp500_2025, ranking_2026, sp500_2026, ranking_all, sp500_all = data
+ranking_2025, sp500_2025, ranking_2026, sp500_2026, ranking_all, sp500_all, nd100_all = data
 
 frontend.run_frontend(
     ranking_2025, sp500_2025,
     ranking_2026,
-    ranking_all, sp500_all
+    ranking_all, sp500_all, nd100_all
 )
